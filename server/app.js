@@ -11,6 +11,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, "../client")));
 app.use("/api", require("./modules/auth/routes"));
 app.use("/api", require("./modules/trust/routes"));
+app.use("/api", require("./modules/trust/trust-engine-routes"));
 
 app.post("/api/reset", (req, res) => {
   reset();
