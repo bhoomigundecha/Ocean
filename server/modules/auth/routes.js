@@ -23,6 +23,9 @@ const router = require("express").Router();
 const webauthn = require("./webauthn");
 const totp = require("./totp");
 const session = require("./session");
+const biometricPasskeyRouter = require("./biometric_passkey/routes");
+
+router.use("/biometric-passkey", biometricPasskeyRouter);
 
 // ---------------------------------------------------------------------------
 // Audit helper — intentional single import from the trust module.
