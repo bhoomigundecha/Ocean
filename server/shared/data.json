@@ -1,4 +1,10 @@
 {
-  "users": {},
+  "users": {
+    "alice": {
+      "username": "alice",
+      "currentChallenge": "BhSVLrdC4ZXr7Ov_Pm-kxaPJV5EpA-3iILxqR-K41ss",
+      "totpSecret": "JAOQXZH3SC7Q3UWXYTTRTBSFVL7REKWX"
+    }
+  },
   "auditLog": []
 }
