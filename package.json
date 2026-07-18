@@ -1,0 +1,18 @@
+{
+  "name": "authhack-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AuthHack demo application",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.1.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "nanoid": "^5.1.5",
+    "otplib": "^13.2.2",
+    "qrcode": "^1.5.4"
+  }
+}
