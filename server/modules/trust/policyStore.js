@@ -7,10 +7,10 @@ const POLICY_FILE = path.join(__dirname, "policies.json");
 
 const DEFAULT_CLASSES = [
   { name: "critical", minScore: 0, maxScore: 20, access: { allowed: false, permissions: [], requiresStepUp: true } },
-  { name: "low", minScore: 20, maxScore: 40, access: { allowed: true, permissions: ["view"], requiresStepUp: true } },
-  { name: "medium", minScore: 40, maxScore: 60, access: { allowed: true, permissions: ["view", "download"], requiresStepUp: false } },
-  { name: "high", minScore: 60, maxScore: 80, access: { allowed: true, permissions: ["view", "download", "edit", "approve"], requiresStepUp: false } },
-  { name: "trusted", minScore: 80, maxScore: 100, access: { allowed: true, permissions: ["*"], requiresStepUp: false } },
+  { name: "medium", minScore: 20, maxScore: 40, access: { allowed: true, permissions: ["view", "download"], requiresStepUp: true } },
+  { name: "high", minScore: 40, maxScore: 60, access: { allowed: true, permissions: ["view", "download", "edit"], requiresStepUp: false } },
+  { name: "trusted", minScore: 60, maxScore: 80, access: { allowed: true, permissions: ["view", "download", "edit", "approve"], requiresStepUp: false } },
+  { name: "root", minScore: 80, maxScore: 100, access: { allowed: true, permissions: ["*"], requiresStepUp: false } },
 ];
 
 const TEMPLATES = {

@@ -1,1 +1,120 @@
-[]
+[
+  {
+    "id": "ac84c04e-1ef3-4390-a871-4e67ab163359",
+    "organizationId": "ocean-bank-demo",
+    "name": "Bank Global Policy",
+    "industry": "banking",
+    "actionType": "wire_transfer",
+    "signals": [
+      {
+        "key": "trustedDevice",
+        "weight": 20
+      },
+      {
+        "key": "networkReputation",
+        "weight": 15
+      },
+      {
+        "key": "locationMatch",
+        "weight": 10
+      },
+      {
+        "key": "timeWindow",
+        "weight": 5
+      },
+      {
+        "key": "authenticationStrength",
+        "weight": 15
+      },
+      {
+        "key": "behaviorConsistency",
+        "weight": 10
+      },
+      {
+        "key": "ipVelocity",
+        "weight": 10
+      },
+      {
+        "key": "sessionAge",
+        "weight": 5
+      },
+      {
+        "key": "transactionRisk",
+        "weight": 5
+      },
+      {
+        "key": "accountReputation",
+        "weight": 5
+      }
+    ],
+    "classes": [
+      {
+        "name": "critical",
+        "minScore": 0,
+        "maxScore": 20,
+        "access": {
+          "allowed": false,
+          "permissions": [],
+          "requiresStepUp": true
+        }
+      },
+      {
+        "name": "medium",
+        "minScore": 20,
+        "maxScore": 40,
+        "access": {
+          "allowed": true,
+          "permissions": [
+            "view",
+            "download"
+          ],
+          "requiresStepUp": true
+        }
+      },
+      {
+        "name": "high",
+        "minScore": 40,
+        "maxScore": 60,
+        "access": {
+          "allowed": true,
+          "permissions": [
+            "view",
+            "download",
+            "edit"
+          ],
+          "requiresStepUp": false
+        }
+      },
+      {
+        "name": "trusted",
+        "minScore": 60,
+        "maxScore": 80,
+        "access": {
+          "allowed": true,
+          "permissions": [
+            "view",
+            "download",
+            "edit",
+            "approve"
+          ],
+          "requiresStepUp": false
+        }
+      },
+      {
+        "name": "root",
+        "minScore": 80,
+        "maxScore": 100,
+        "access": {
+          "allowed": true,
+          "permissions": [
+            "*"
+          ],
+          "requiresStepUp": false
+        }
+      }
+    ],
+    "version": 1,
+    "createdAt": "2026-07-19T06:00:58.612Z",
+    "updatedAt": "2026-07-19T06:00:58.612Z"
+  }
+]

@@ -69,10 +69,11 @@ async function generateRegistrationOptions(username) {
     // Tell the browser: don't offer authenticators we already know about
     excludeCredentials: existingCredentials,
     authenticatorSelection: {
-      // Prefer platform authenticators (Touch ID, Windows Hello) but allow
-      // cross-platform keys (security keys) too
-      residentKey: "preferred",
-      userVerification: "preferred",
+      // Force platform authenticator (Windows Hello TPM, Touch ID Secure Enclave)
+      // so the private key is stored in device hardware, NOT in Google Password Manager
+      authenticatorAttachment: "platform",
+      residentKey: "required",
+      userVerification: "required",
     },
   });
 

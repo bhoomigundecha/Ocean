@@ -139,6 +139,17 @@
     /** Current authenticated username (null if not logged in) */
     getUser() { return this._username; }
 
+    /**
+     * Manually set a session (used by TOTP fallback login which bypasses
+     * the passkey flow but still needs the SDK to track session state).
+     */
+    _setSession(username, token) {
+      this._token = token;
+      this._username = username;
+      this._saveState();
+      this._emit("authenticated", { username, token });
+    }
+
     // ----- Internal helpers -----
 
     _saveState() {
