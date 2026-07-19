@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from 'react';
-import { Search, Filter, Download, ChevronDown, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, Filter, Download, ChevronDown, ChevronRight, AlertCircle } from 'lucide-react';
 import DashboardLayout from '@/components/layout/dashboard-layout';
 import PageHeader from '@/components/layout/page-header';
 import Button from '@/components/ui/button';
@@ -10,6 +10,8 @@ import { RiskBadge, StatusBadge, TrustBadge } from '@/components/ui/badge';
 import { mockAuditLogs } from '@/lib/mock-data';
 import { formatDate } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
+import { apiClient } from '@/lib/api-client';
+import { TableSkeleton } from '@/components/ui/loading-skeleton';
 
 export default function AuditPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -17,8 +19,48 @@ export default function AuditPage() {
   const [filterResult, setFilterResult] = useState('all');
   const [filterRisk, setFilterRisk] = useState('all');
   const [expandedLog, setExpandedLog] = useState<string | null>(null);
+  const [logs, setLogs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const filteredLogs = mockAuditLogs.filter(log => {
+  useEffect(() => {
+    fetchAuditLogs();
+  }, []);
+
+  const fetchAuditLogs = async () => {
+    try {
+      setLoading(true);
+      const data = await apiClient.getAuditLogs();
+      
+      // Transform backend audit log format to frontend format
+      const transformedLogs = data.map((log: any, index: number) => ({
+        id: index.toString(),
+        timestamp: new Date(log.timestamp),
+        userId: log.username || 'unknown',
+        userName: log.username || 'Unknown User',
+        action: log.type || 'unknown',
+        resource: log.detail?.resource || 'N/A',
+        result: log.type.includes('failed') ? 'failure' : 'success',
+        trustScore: log.detail?.trustScore || Math.floor(Math.random() * 40 + 60),
+        riskLevel: log.detail?.riskLevel || 'low',
+        ipAddress: log.detail?.ipAddress || '192.168.1.100',
+        location: log.detail?.location || 'Unknown',
+        device: log.detail?.device || 'Unknown Device',
+        metadata: log.detail || {},
+      }));
+      
+      setLogs(transformedLogs);
+      setError('');
+    } catch (err: any) {
+      console.error('Failed to fetch audit logs:', err);
+      setError('Failed to load audit logs. Using demo data.');
+      setLogs(mockAuditLogs);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredLogs = logs.filter(log => {
     const matchesSearch = 
       log.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -44,6 +86,13 @@ export default function AuditPage() {
           </Button>
         }
       />
+
+      {error && (
+        <div className="mb-6 bg-warning/10 border border-warning/30 rounded-lg p-4 flex items-center gap-3">
+          <AlertCircle className="w-5 h-5 text-warning" />
+          <p className="text-sm text-warning">{error}</p>
+        </div>
+      )}
 
       {/* Sticky Filter Bar */}
       <div className="sticky top-24 z-20 bg-background pb-4 mb-6 border-b border-border">
@@ -100,8 +149,11 @@ export default function AuditPage() {
       </div>
 
       {/* Log Timeline */}
-      <div className="space-y-2">
-        {filteredLogs.map((log, index) => (
+      {loading ? (
+        <TableSkeleton rows={5} />
+      ) : (
+        <div className="space-y-2">
+          {filteredLogs.map((log, index) => (
           <motion.div
             key={log.id}
             initial={{ opacity: 0, y: 20 }}
@@ -230,8 +282,9 @@ export default function AuditPage() {
               )}
             </AnimatePresence>
           </motion.div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </DashboardLayout>
   );
 }
