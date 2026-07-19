@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ocean Bank — Dashboard</title>
+  <meta name="description" content="Ocean Bank Dashboard — Manage your finances with continuous trust-based authorization.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+  <style>
+    .tier-section {
+      margin-bottom: 2rem;
+      animation: floatUp 0.5s ease both;
+    }
+    .tier-section:nth-child(1) { animation-delay: 0.05s; }
+    .tier-section:nth-child(2) { animation-delay: 0.15s; }
+    .tier-section:nth-child(3) { animation-delay: 0.25s; }
+    .tier-section:nth-child(4) { animation-delay: 0.35s; }
+
+    .tier-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .tier-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+    .tier-label-green { background: rgba(52,211,153,0.1); color: var(--success); }
+    .tier-label-yellow { background: rgba(251,191,36,0.1); color: var(--warning); }
+    .tier-label-orange { background: rgba(251,146,60,0.1); color: #fb923c; }
+    .tier-label-red { background: rgba(248,113,113,0.1); color: var(--danger); }
+
+    .tier-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .tier-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .tier-row-single {
+      max-width: 400px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- ═══════ Navbar ═══════ -->
+    <nav class="navbar" style="animation: floatUp 0.3s ease both;">
+      <div class="nav-brand">
+        <h2><span class="ocean-icon">🌊</span><span class="text-gradient">Ocean Bank</span></h2>
+      </div>
+      <div class="nav-user">
+        <span class="badge badge-success">● Authenticated</span>
+        <span id="displayUser" style="font-weight: 600; font-size: 0.9rem;"></span>
+        <button id="btnLogout" class="btn btn-outline" style="padding: 0.4rem 1rem; width: auto; font-size: 0.82rem;">Logout</button>
+      </div>
+    </nav>
+
+    <!-- ═══════ Alert ═══════ -->
+    <div id="alertBox" class="alert hidden" style="position: sticky; top: 1rem; z-index: 100;">
+      <span id="alertText"></span>
+    </div>
+
+    <!-- ═══════ Trust Simulator ═══════ -->
+    <div class="simulator-card">
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+        <span style="font-size: 1.1rem;">⚡</span>
+        <h3 style="font-size: 1rem; margin: 0;">Trust Context Simulator</h3>
+      </div>
+      <p class="subtitle" style="margin-bottom: 0.75rem; font-size: 0.82rem;">Adjust environmental signals to see how the ReLoop Trust Engine dynamically gates your access.</p>
+      
+      <div class="simulator-grid">
+        <div class="toggle-group">
+          <label><input type="checkbox" id="sim_device" checked> Trusted Hardware Device</label>
+          <label><input type="checkbox" id="sim_location" checked> Known GPS Location</label>
+          <label><input type="checkbox" id="sim_time" checked> Normal Login Window</label>
+        </div>
+        <div class="toggle-group">
+          <label style="margin-bottom: 0;">Network Reputation</label>
+          <input type="range" id="sim_network" min="0" max="100" value="90">
+          <label style="margin-bottom: 0;">Behavior Consistency</label>
+          <input type="range" id="sim_behavior" min="0" max="100" value="85">
+        </div>
+        <div class="toggle-group">
+          <label style="margin-bottom: 0;">Account Reputation</label>
+          <input type="range" id="sim_reputation" min="0" max="100" value="100">
+          <label style="margin-bottom: 0;">Session Age (min)</label>
+          <input type="range" id="sim_session" min="0" max="1440" value="10">
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ Section Header ═══════ -->
+    <div style="margin-bottom: 1.5rem; animation: floatUp 0.45s ease both;">
+      <h2 style="font-size: 1.3rem;">Banking Services</h2>
+      <p class="subtitle" style="font-size: 0.85rem;">Actions are grouped by required trust level. Lower your simulator values to see restrictions in action.</p>
+    </div>
+
+    <!-- ═══════ TIER 1: View & Download (Medium trust — view, download) ═══════ -->
+    <div class="tier-section">
+      <div class="tier-header">
+        <span class="tier-label tier-label-green">MEDIUM TRUST</span>
+        <span class="tier-title">Account Information</span>
+      </div>
+      <div class="tier-row">
+        <div class="activity-card">
+          <div class="activity-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg>
+          </div>
+          <div class="activity-title">View Balance</div>
+          <div class="activity-desc">Check your checking & savings account balances in real-time.</div>
+          <button class="btn btn-outline btn-activity" data-action="view_balance" data-permission="view">View Balance</button>
+        </div>
+        <div class="activity-card">
+          <div class="activity-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div class="activity-title">Download Statements</div>
+          <div class="activity-desc">Export monthly PDF statements for tax filing or personal records.</div>
+          <button class="btn btn-outline btn-activity" data-action="download_statements" data-permission="download">Download</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ TIER 2: Standard Transfer (High trust — edit) ═══════ -->
+    <div class="tier-section">
+      <div class="tier-header">
+        <span class="tier-label tier-label-yellow">HIGH TRUST</span>
+        <span class="tier-title">Transfers</span>
+      </div>
+      <div class="tier-row tier-row-single">
+        <div class="activity-card">
+          <div class="activity-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </div>
+          <div class="activity-title">Standard Transfer (< $100)</div>
+          <div class="activity-desc">Send money to saved contacts and linked accounts.</div>
+          <button class="btn btn-outline btn-activity" data-action="small_transfer" data-permission="edit">Send $50</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ TIER 3: Wire Transfer & Manage Cards (Trusted — approve) ═══════ -->
+    <div class="tier-section">
+      <div class="tier-header">
+        <span class="tier-label tier-label-orange">TRUSTED</span>
+        <span class="tier-title">Privileged Operations</span>
+      </div>
+      <div class="tier-row">
+        <div class="activity-card">
+          <div class="activity-icon" style="background: linear-gradient(135deg, rgba(251,146,60,0.1), rgba(251,191,36,0.05));">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+          </div>
+          <div class="activity-title">Wire Transfer (> $1,000)</div>
+          <span class="badge badge-warning" style="margin-bottom: 0.5rem; font-size: 0.65rem;">HIGH VALUE</span>
+          <div class="activity-desc">Send large domestic or international wire transfers.</div>
+          <button class="btn btn-outline btn-activity" data-action="large_transfer" data-permission="approve">Send $5,000</button>
+        </div>
+        <div class="activity-card">
+          <div class="activity-icon" style="background: linear-gradient(135deg, rgba(251,146,60,0.1), rgba(251,191,36,0.05));">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          </div>
+          <div class="activity-title">Manage Cards</div>
+          <div class="activity-desc">Request credit limit increases or order replacement cards.</div>
+          <button class="btn btn-outline btn-activity" data-action="manage_cards" data-permission="approve">Manage</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ TIER 4: Close Account (Root — *) ═══════ -->
+    <div class="tier-section">
+      <div class="tier-header">
+        <span class="tier-label tier-label-red">ROOT ACCESS</span>
+        <span class="tier-title">Destructive Action</span>
+      </div>
+      <div class="tier-row tier-row-single">
+        <div class="activity-card" style="border-color: rgba(248,113,113,0.1);">
+          <div class="activity-icon" style="background: linear-gradient(135deg, rgba(248,113,113,0.1), rgba(248,113,113,0.03));">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="activity-title">Close Account</div>
+          <span class="badge badge-danger" style="margin-bottom: 0.5rem; font-size: 0.65rem;">IRREVERSIBLE</span>
+          <div class="activity-desc">Permanently close your Ocean Bank profile. This cannot be undone.</div>
+          <button class="btn btn-danger btn-activity" data-action="close_account" data-permission="*">Close Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p style="text-align: center; font-size: 0.72rem; color: var(--text-muted); margin-top: 1rem; padding-bottom: 1rem;">
+      Powered by <strong style="color: var(--text-secondary);">ReLoop Trust Engine</strong> · Hardware-bound passkeys · Continuous authorization
+    </p>
+  </div>
+
+  <script src="/api/biometric-passkey/sdk.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

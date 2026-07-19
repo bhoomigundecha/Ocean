@@ -24,6 +24,20 @@ function evaluate(policy, action = {}, context = {}) {
     || access.permissions.includes("*")
     || access.permissions.includes(requestedPermission);
 
+  let allowed = access.allowed && permissionGranted;
+  let requiresStepUp = false;
+
+  // If they don't have the permission, check if we can offer a step-up
+  if (!permissionGranted) {
+    // Only allow step-up for Medium Trust activities
+    if (["view", "download"].includes(requestedPermission)) {
+      requiresStepUp = true;
+    }
+  } else {
+    // They have the permission, but the class itself might always require step-up
+    requiresStepUp = access.requiresStepUp;
+  }
+
   return {
     organizationId: policy.organizationId,
     policyId: policy.id,
@@ -31,8 +45,8 @@ function evaluate(policy, action = {}, context = {}) {
     actionType: action.type || policy.actionType,
     trustScore,
     trustClass: trustClass.name,
-    allowed: access.allowed && permissionGranted,
-    requiresStepUp: access.requiresStepUp,
+    allowed,
+    requiresStepUp,
     grantedPermissions: access.permissions,
     signals,
     reasons: signals.map((signal) => `${signal.key}: ${signal.score} (${signal.source})`),
