@@ -13,8 +13,11 @@ import {
   Code,
   Settings,
   CircuitBoard,
+  LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/lib/auth-context';
+import Button from '@/components/ui/button';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -39,7 +42,7 @@ export default function Sidebar() {
             <CircuitBoard className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-text-primary">ReLoop</h1>
+            <h1 className="text-xl font-bold text-text-primary">Ocean Bank</h1>
             <p className="text-xs text-text-secondary">Trust Platform</p>
           </div>
         </Link>
@@ -70,16 +73,34 @@ export default function Sidebar() {
 
       {/* Footer */}
       <div className="px-6 py-4 border-t border-border">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/60 rounded-full flex items-center justify-center">
-            <span className="text-sm font-bold text-white">AD</span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-text-primary truncate">Admin User</p>
-            <p className="text-xs text-text-secondary truncate">admin@company.com</p>
-          </div>
-        </div>
+        <UserProfile />
       </div>
+    </div>
+  );
+}
+
+
+function UserProfile() {
+  const { username, logout } = useAuth();
+  
+  const initials = username
+    ? username.split('@')[0].split('.').map(n => n[0].toUpperCase()).join('')
+    : 'U';
+
+  return (
+    <div className="flex items-center gap-3">
+      <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/60 rounded-full flex items-center justify-center">
+        <span className="text-sm font-bold text-white">{initials}</span>
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-text-primary truncate">
+          {username ? username.split('@')[0] : 'User'}
+        </p>
+        <p className="text-xs text-text-secondary truncate">{username || 'user@company.com'}</p>
+      </div>
+      <Button variant="ghost" size="sm" onClick={logout} className="p-2">
+        <LogOut className="w-4 h-4" />
+      </Button>
     </div>
   );
 }
