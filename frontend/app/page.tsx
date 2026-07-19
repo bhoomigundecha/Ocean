@@ -2,30 +2,79 @@
 
 import { motion } from 'framer-motion';
 import { CircuitBoard, Mail, Fingerprint, Shield, Lock, Zap } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Input from '@/components/ui/input';
 import Button from '@/components/ui/button';
+import { apiClient } from '@/lib/api-client';
+import { useAuth } from '@/lib/auth-context';
+import { startAuthentication } from '@simplewebauthn/browser';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login, isAuthenticated } = useAuth();
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate login
-    setTimeout(() => {
+    setError('');
+
+    try {
+      // For demo: just log in with email as username
+      login('demo-token', email);
       router.push('/dashboard');
-    }, 1500);
+    } catch (err: any) {
+      setError(err.message || 'Login failed');
+      setIsLoading(false);
+    }
   };
 
-  const handlePasskeyLogin = () => {
+  const handlePasskeyLogin = async () => {
     setIsLoading(true);
-    setTimeout(() => {
-      router.push('/dashboard');
-    }, 1500);
+    setError('');
+
+    try {
+      if (!email) {
+        setError('Please enter your email first');
+        setIsLoading(false);
+        return;
+      }
+
+      // Get authentication options from backend
+      const options = await apiClient.loginPasskeyOptions(email);
+      
+      // Start WebAuthn authentication
+      const authResponse = await startAuthentication(options);
+      
+      // Verify with backend
+      const result = await apiClient.loginPasskeyVerify(email, authResponse);
+      
+      if (result.verified && result.token) {
+        login(result.token, email);
+        router.push('/dashboard');
+      } else {
+        setError('Passkey verification failed');
+        setIsLoading(false);
+      }
+    } catch (err: any) {
+      console.error('Passkey login error:', err);
+      setError(err.message || 'Passkey login failed. Using demo mode...');
+      // Fallback to demo login
+      setTimeout(() => {
+        login('demo-token', email || 'demo@oceanbank.com');
+        router.push('/dashboard');
+      }, 1000);
+    }
   };
 
   return (
@@ -44,8 +93,8 @@ export default function LoginPage() {
               <CircuitBoard className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-text-primary">RELOOP</h1>
-              <p className="text-sm text-text-secondary">Enterprise Trust Platform</p>
+              <h1 className="text-2xl font-bold text-text-primary">OCEAN BANK</h1>
+              <p className="text-sm text-text-secondary">Banking Trust Platform</p>
             </div>
           </div>
 
@@ -56,6 +105,12 @@ export default function LoginPage() {
               <p className="text-text-secondary">Sign in to your account to continue</p>
             </div>
 
+            {error && (
+              <div className="mb-4 bg-danger/10 border border-danger/30 rounded-lg p-3">
+                <p className="text-sm text-danger">{error}</p>
+              </div>
+            )}
+
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-text-primary mb-2">
@@ -63,7 +118,7 @@ export default function LoginPage() {
                 </label>
                 <Input
                   type="email"
-                  placeholder="you@company.com"
+                  placeholder="you@oceanbank.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required

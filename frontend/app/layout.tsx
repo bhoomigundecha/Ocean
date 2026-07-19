@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AuthProvider } from "@/lib/auth-context";
 
 export const metadata: Metadata = {
-  title: "ReLoop - Enterprise Trust & Authorization Platform",
-  description: "Enterprise Trust Platform where companies define how trust is calculated",
+  title: "Ocean Bank - Enterprise Trust & Authorization Platform",
+  description: "Ocean Bank Trust Platform - Secure banking operations with intelligent authorization",
 };
 
 export default function RootLayout({
@@ -13,7 +14,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <AuthProvider>
+          {children}
+        </AuthProvider>
+      </body>
     </html>
   );
 }
