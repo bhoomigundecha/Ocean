@@ -1,0 +1,10 @@
+1. Create role, 
+2. create workflow button mei hum approval workflow khud se banana (configurable from the side of company)
+3. active pam session not needed 
+4. approval history (table) (foreign key : user id) 
+5. remove exclusions 
+6. In sdk and api, make the button functional (and also in case any api key is made, it was made by whom, used last when, etc.)
+7. remove "exclusions"
+8. merge privilege and "action risk livrary"
+9. remove analytics 
+10. remove sdk and api mei remove sdk api downloads 

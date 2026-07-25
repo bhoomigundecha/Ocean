@@ -39,9 +39,9 @@ class APIClient {
   private async request(endpoint: string, options: RequestInit = {}) {
     const url = `${this.baseURL}${endpoint}`;
     
-    const headers: HeadersInit = {
+    const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...(options.headers as Record<string, string>),
     };
 
     if (this.token) {
@@ -164,6 +164,19 @@ class APIClient {
     return this.request('/api/trust/evaluate', {
       method: 'POST',
       body: JSON.stringify(data),
+    });
+  }
+
+  async getUsers() {
+    return this.request('/api/users', {
+      method: 'GET',
+    });
+  }
+
+  async createUser(user: { username: string; name: string; role: string; department: string }) {
+    return this.request('/api/users', {
+      method: 'POST',
+      body: JSON.stringify(user),
     });
   }
 

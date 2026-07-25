@@ -110,7 +110,7 @@ router.post("/authentication/tasks/:taskId/verify", async (req, res) => {
   const { username, response } = req.body || {};
   try {
     const result = await passkey.completeAuthenticationTask({ username, taskId: req.params.taskId, response });
-    const token = await session.createSession(username);
+    const token = await session.createSession(username, req);
     audit("passkey_login", username, { credentialId: result.device.id, taskId: result.task.id, flow: "biometric_passkey" });
 
     // Emit session event

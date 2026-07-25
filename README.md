@@ -1,3 +1,25 @@
+## first 
+run the command : 
+``` bash
+npm install sqlite3
+```
+
+start the backend in one terminal by the command : 
+``` bash
+npm start 
+```
+
+
+for the frontend
+
+in another terminal run the command 
+
+``` bash
+npm run dev
+```
+
+
+
 # AuthHack Demo
 
 AuthHack is a small, demo-focused authentication application that combines

@@ -24,6 +24,7 @@ const webauthn = require("./webauthn");
 const totp = require("./totp");
 const session = require("./session");
 const biometricPasskeyRouter = require("./biometric_passkey/routes");
+const db = require("../../shared/db");
 
 router.use("/biometric-passkey", biometricPasskeyRouter);
 
@@ -144,7 +145,7 @@ router.post("/login/passkey/verify", async (req, res) => {
     }
 
     // Normal login: create a session and return the token
-    const token = await session.createSession(username);
+    const token = await session.createSession(username, req);
     audit("passkey_login", username, { credentialId: response.id });
     res.json({ verified: true, token });
   } catch (err) {
@@ -200,12 +201,63 @@ router.post("/login/totp", async (req, res) => {
     }
 
     // Normal login: create a session and return the token
-    const token = await session.createSession(username);
+    const token = await session.createSession(username, req);
     audit("totp_login", username, {});
     res.json({ verified: true, token });
   } catch (err) {
     console.error("[login/totp]", err);
     audit("totp_login_failed", username, { error: err.message });
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// GET /api/users
+// Response: Array of User objects
+// ---------------------------------------------------------------------------
+router.get("/users", (req, res) => {
+  try {
+    const users = db.getAllUsers();
+    res.json(users);
+  } catch (err) {
+    console.error("[GET /api/users]", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/users
+// Request:  { username, name, role, department }
+// Response: The created User object
+// ---------------------------------------------------------------------------
+router.post("/users", (req, res) => {
+  try {
+    const { username, name, role, department } = req.body;
+    if (!username) {
+      return res.status(400).json({ error: "Username is required" });
+    }
+    
+    // Check if user already exists
+    const existing = db.getUser(username);
+    if (existing) {
+      return res.status(400).json({ error: "User already exists" });
+    }
+
+    const newUser = db.upsertUser(username, {
+      name,
+      role,
+      department,
+      trustScore: 90, // default trust score
+      status: "active",
+      credentials: [],
+      totpSecret: null,
+      lastLogin: new Date().toISOString()
+    });
+
+    audit("user_created", username, { name, role, department });
+    res.status(201).json(newUser);
+  } catch (err) {
+    console.error("[POST /api/users]", err);
     res.status(500).json({ error: err.message });
   }
 });

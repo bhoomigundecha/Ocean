@@ -31,7 +31,7 @@ export interface TrustParameter {
   weight: number;
   impact: 'positive' | 'negative';
   enabled: boolean;
-  category: 'device' | 'network' | 'behavior' | 'location' | 'time';
+  category: 'device' | 'network' | 'behavior' | 'location' | 'time' | 'authentication';
 }
 
 export interface TrustScore {
