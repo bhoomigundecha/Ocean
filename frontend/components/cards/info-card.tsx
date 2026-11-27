@@ -24,7 +24,7 @@ export default function InfoCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "bg-card border border-border rounded shadow-soft",
+        "bg-card border border-border rounded shadow-soft flex flex-col",
         className
       )}
     >
@@ -34,7 +34,7 @@ export default function InfoCard({
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
       )}
-      <div className={cn(!noPadding && "p-6")}>
+      <div className={cn("flex-1 min-h-0", !noPadding && "p-6")}>
         {children}
       </div>
     </motion.div>
